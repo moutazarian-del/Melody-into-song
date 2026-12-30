@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Muwazzi VERSION 2.0.0)
+project(Muwazzi VERSION 3.0.0)
 set(CMAKE_CXX_STANDARD 17)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
   add_subdirectory(JUCE)
@@ -8,7 +8,7 @@ else()
   FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4 GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(JUCE)
 endif()
-juce_add_plugin(Muwazzi PRODUCT_NAME "Muwazzi Arranger" COMPANY_NAME "Muwazzi"
+juce_add_plugin(Muwazzi PRODUCT_NAME "Score Conductor" COMPANY_NAME "Score Conductor"
   PLUGIN_MANUFACTURER_CODE Muwz PLUGIN_CODE Arr1 FORMATS VST3 Standalone AU
   IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE MICROPHONE_PERMISSION_ENABLED FALSE)
 juce_generate_juce_header(Muwazzi)
