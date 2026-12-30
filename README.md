@@ -1,4 +1,5 @@
-# Score Conductor 3.0 (VST3 / Standalone / AU)
+# Score Conductor 4.0
+Sounds: GeneralUser GS by S. Christian Collins (downloaded during the build). On Windows copy the whole "Score Conductor.vst3" folder, and keep GeneralUser.sf2 beside the .exe. (VST3 / Standalone / AU)
 ## Get the Windows and macOS builds (no tools needed on your PC)
 1. Create a free account on github.com and a new repository.
 2. Upload ALL files from this folder, keeping the structure (including .github/workflows/build.yml).

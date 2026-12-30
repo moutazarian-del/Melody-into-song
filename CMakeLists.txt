@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Muwazzi VERSION 3.0.0)
+project(Muwazzi VERSION 4.0.0)
 set(CMAKE_CXX_STANDARD 17)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
   add_subdirectory(JUCE)
@@ -12,6 +12,33 @@ juce_add_plugin(Muwazzi PRODUCT_NAME "Score Conductor" COMPANY_NAME "Score Condu
   PLUGIN_MANUFACTURER_CODE Muwz PLUGIN_CODE Arr1 FORMATS VST3 Standalone AU
   IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE MICROPHONE_PERMISSION_ENABLED FALSE)
 juce_generate_juce_header(Muwazzi)
+juce_add_binary_data(Assets SOURCES Resources/Cinzel.ttf)
 target_sources(Muwazzi PRIVATE Source/Plugin.cpp)
 target_compile_definitions(Muwazzi PUBLIC JUCE_USE_MP3AUDIOFORMAT=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
-target_link_libraries(Muwazzi PRIVATE juce::juce_audio_utils PUBLIC juce::juce_recommended_config_flags)
+target_link_libraries(Muwazzi PRIVATE Assets juce::juce_audio_utils PUBLIC juce::juce_recommended_config_flags)
+
+# Instrument samples: GeneralUser GS by S. Christian Collins, copied into each built plugin
+set(SF2 "${CMAKE_BINARY_DIR}/GeneralUser.sf2")
+if(NOT EXISTS "${SF2}")
+  file(DOWNLOAD https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/main/GeneralUser-GS.sf2 "${SF2}" STATUS dl TLS_VERIFY ON)
+  list(GET dl 0 code)
+  if(NOT code EQUAL 0)
+    file(REMOVE "${SF2}")
+    message(FATAL_ERROR "SoundFont download failed: ${dl}")
+  endif()
+endif()
+foreach(fmt Standalone VST3 AU)
+  if(TARGET Muwazzi_${fmt})
+    set(dest "$<TARGET_FILE_DIR:Muwazzi_${fmt}>")
+    if(APPLE)
+      set(dest "${dest}/../Resources")
+    endif()
+    add_custom_command(TARGET Muwazzi_${fmt} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E make_directory "${dest}"
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SF2}" "${dest}/GeneralUser.sf2")
+    if(APPLE)
+      add_custom_command(TARGET Muwazzi_${fmt} POST_BUILD
+        COMMAND codesign --force --deep -s - "$<TARGET_BUNDLE_DIR:Muwazzi_${fmt}>")
+    endif()
+  endif()
+endforeach()
