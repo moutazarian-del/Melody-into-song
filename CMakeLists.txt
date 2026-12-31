@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Muwazzi VERSION 4.0.0)
+project(Muwazzi VERSION 4.1.0)
 set(CMAKE_CXX_STANDARD 17)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
   add_subdirectory(JUCE)
@@ -10,6 +10,7 @@ else()
 endif()
 juce_add_plugin(Muwazzi PRODUCT_NAME "Score Conductor" COMPANY_NAME "Score Conductor"
   PLUGIN_MANUFACTURER_CODE Muwz PLUGIN_CODE Arr1 FORMATS VST3 Standalone AU
+  ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
   IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE MICROPHONE_PERMISSION_ENABLED FALSE)
 juce_generate_juce_header(Muwazzi)
 juce_add_binary_data(Assets SOURCES Resources/Cinzel.ttf)
