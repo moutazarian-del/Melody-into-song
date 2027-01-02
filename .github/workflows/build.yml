@@ -1,69 +1,25 @@
 name: build
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-  release:
-    types: [ published ]
-
-permissions:
-  contents: write
-
+on: [push, workflow_dispatch]
 jobs:
   build:
-    name: Build ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            name: Windows
-            extra: ""
-          - os: macos-15-intel
-            name: macOS
-            extra: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
-
-      - name: Build
-        run: cmake --build build --config Release --parallel
-
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: ScoreConductor-${{ matrix.name }}
-          path: |
-            build/*_artefacts
-            build/*.sf2
-          if-no-files-found: error
-
-  publish:
-    name: Publish to Release
-    needs: build
-    if: github.event_name == 'release'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download builds
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-
-      - name: Zip builds
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 4
+      - name: Windows installer
+        if: runner.os == 'Windows'
         run: |
-          cd dist
-          zip -r ../ScoreConductor-Windows.zip ScoreConductor-Windows
-          zip -r ../ScoreConductor-macOS.zip ScoreConductor-macOS
-
-      - name: Attach to Release
-        uses: softprops/action-gh-release@v2
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\windows.iss
+      - name: macOS installer
+        if: runner.os == 'macOS'
+        run: bash installer/mac.sh
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.event.release.tag_name }}
-          files: |
-            ScoreConductor-Windows.zip
-            ScoreConductor-macOS.zip
+          name: ScoreConductor-Installer-${{ runner.os }}
+          path: dist/
